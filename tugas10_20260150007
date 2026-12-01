@@ -1,0 +1,160 @@
+# Progam Inventaris Toko Elektronik "Maju Jaya"
+
+# ----- SRUKTUR DATA -----
+KATEGORI_BARANG = ("Laptop", "Smartphone", "Aksesoros", "Komponen") # Tuple (data statis)
+database_barang = []  # List of Dictionaries
+set_id_terdaftar = set()  # Set untuk ID unik 
+
+
+# ----- FUNGSI BANTUAN -----
+def input_teks(pesan):
+    """Meminta teks yang tidak boleh kosong."""
+    while True:
+        teks = input(pesan).strip()
+        if teks:
+            return teks
+        print("Error: Input tidak boleh kosong!")
+
+
+def input_angka(pesan):
+    """Meminta bilangan bulat, diulang sampai valid."""
+    while True:
+        try:
+            angka = int(input(pesan))
+            if angka < 0:
+                print("Error: Angka tidak boleh negatif!")
+                continue
+            return angka
+        except ValueError:
+            print("Error: Masukkan angka saja, bukan huruf!")
+
+
+def pilih_kategori():
+    """Memilih kategori dari tuple KATEGORI_BARANG."""
+    print("Pilih kategori:")
+    for nomor, kategori in enumerate(KATEGORI_BARANG, start=1):
+        print(f"  {nomor}. {kategori}")
+
+        while True:
+            pilihan = input_angka("Nomor kategori: ")
+            if 1 <= pilihan <= len(KATEGORI_BARANG):
+                return KATEGORI_BARANG[pilihan - 1]
+            print("Error: Nomor kategori tidak tersedia!")
+
+
+# ----- FITUR 1: TAMBAH BARANG -----
+def tambah_barang():
+    print("\n--- TAMBAH BARANG ---")
+    id_barang = input_teks("ID Barang (contoh ELK-01):").upper()
+
+    if id_barang in set_id_terdaftar:
+        print(f"Error: ID {id_barang} sudah terdaftar!")
+        return 
+
+    barang = {
+        "id_barang": id_barang,
+        "nama": input_teks("Nama Barang:"),
+        "harga": input_angka("Harga:"),
+        "stok": input_angka("Stok:"),
+        "Kategori": pilih_kategori(),
+    }
+
+    database_barang.append(barang)
+    set_id_terdaftar.add(id_barang)
+    print(f"Sukses: Barang{barang['nama']} berhasil ditambah.")
+
+
+# ----- FITUR 2: LIHAT SEMUA BARANG -----
+def lihat_barang():
+    print("\n--- DAFTAR BARANG ---")
+    if not database_barang:
+        print("Belum ada barang di inventaris.")
+        return
+
+    garis = "-" * 90
+    print(garis)
+    print(f"{'ID':<10}{'Nama':<25}{'Kategori':<13}{'Harga':>17}{'Stok':>7}{'Keterangan'}")
+    print(garis)
+
+    for barang in database_barang:
+        keterangan = "Stok Menipis" if barang["stok"] < 3 else ""
+        harga = f"Rp {barang['harga']:,}".replace(",", ".")
+        print(f"{barang['id_barang']:<10}{barang['nama']:<25}{barang['Kategori']:<13}")
+        print(f"{harga:>7}{barang['stok']:>7}{keterangan}")
+
+        print(garis)
+
+
+# ----- FITUR 3: HAPUS BARANG -----
+def hapus_barang():
+    print("\n--- HAPUS BARANG ---")
+    id_barang = input_teks("ID Barang yang akan di hapus.").upper()
+
+    for barang in database_barang:
+        if barang.get("id_barang") == id_barang:
+            database_barang.remove(barang)
+            set_id_terdaftar.discard(id_barang)
+            print(f"Sukses: Barang {barang['nama']} berhasil di hapus.")
+
+
+    print("Barang Tidak Ditemukkan")
+
+
+# ----- MENU UTAMA -----
+def tampilkan_menu():
+    print("\n--- INVENTARIS TOKO MAJU JAYA ---")
+    print("1. Tambah Barang")
+    print("2. Lihat Semua Barang")
+    print("3. Hapus Barang")
+    print("4. Keluar")
+
+
+def main():
+    while True:
+        tampilkan_menu()
+        pilihan = input("Pilih menu (1-4): ").strip()
+
+        if pilihan == "1":
+            tambah_barang()
+        elif pilihan == "2":
+            lihat_barang()
+        elif pilihan == "3":
+            hapus_barang()
+        elif pilihan == "4":
+            print("Terima Kasih telah menggunakan progam ini. Sampai jumpa!")
+            break
+        else:
+            print("Error: Pilihan Tidak Valid!")
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+     
+
+
+
+
+
